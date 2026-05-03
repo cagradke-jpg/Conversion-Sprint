@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Conversion Sprint</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f4f6f8;
+        padding: 40px;
+    }
+
+    h1 {
+        font-size: 2.5em;
+    }
+
+    #question {
+        font-size: 1.8em;
+        margin: 20px 0;
+    }
+
+    input {
+        font-size: 1.4em;
+        padding: 10px;
+        width: 180px;
+        text-align: center;
+    }
+
+    button {
+        font-size: 1.2em;
+        padding: 10px 20px;
+        margin-left: 10px;
+        cursor: pointer;
+    }
+
+    #feedback {
+        margin-top: 15px;
+        font-size: 1.2em;
+        min-height: 40px;
+    }
+
+    #score, #streak {
+        font-size: 1.2em;
+        margin: 10px;
+    }
+
+    .streak-fire {
+        color: red;
+        font-weight: bold;
+        animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+    }
+</style>
+</head>
+
+<body>
+
+<h1>⚡ Conversion Sprint</h1>
+
+<div id="score">Score: 0</div>
+<div id="streak">Streak: 0</div>
+
+<div id="question">Press Start</div>
+
+<input type="number" id="answer" placeholder="Answer">
+<button onclick="submitAnswer()">Submit</button>
+
+<br><br>
+<button onclick="startGame()">Start Game</button>
+
+<div id="feedback"></div>
+
+<script>
+let score = 0;
+let streak = 0;
+let correctAnswer = 0;
+let currentStep = "";
+
+// Custom conversions
+const conversions = [
+    { from: "kg", to: "g", factor: 1000, step: "× 1000" },
+    { from: "g", to: "kg", factor: 0.001, step: "÷ 1000" },
+    { from: "lb", to: "kg", factor: 1/2.2, step: "÷ 2.2" },
+    { from: "tsp", to: "tbsp", factor: 1/3, step: "÷ 3" },
+    { from: "in", to: "ft", factor: 1/12, step: "÷ 12" },
+    { from: "ft", to: "yd", factor: 1/3, step: "÷ 3" },
+    { from: "oz", to: "lb", factor: 1/16, step: "÷ 16" },
+    { from: "lb", to: "ton", factor: 1/2000, step: "÷ 2000" },
+    { from: "mL", to: "fl oz", factor: 1/30, step: "÷ 30" }
+];
+
+function startGame() {
+    score = 0;
+    streak = 0;
+
+    updateDisplay();
+    nextQuestion();
+}
+
+function nextQuestion() {
+    const conv = conversions[Math.floor(Math.random() * conversions.length)];
+    const value = (Math.random() * 10 + 1).toFixed(1);
+
+    correctAnswer = (value * conv.factor);
+    currentStep = `${value} ${conv.from} ${conv.step} = ${(correctAnswer).toFixed(2)} ${conv.to}`;
+
+    document.getElementById("question").innerText =
+        `Convert ${value} ${conv.from} to ${conv.to}`;
+
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+}
+
+function submitAnswer() {
+    const userAnswer = parseFloat(document.getElementById("answer").value);
+
+    if (isNaN(userAnswer)) return;
+
+    if (Math.abs(userAnswer - correctAnswer) < 0.01) {
+        streak++;
+        score += 10 + streak * 2;
+
+        document.getElementById("feedback").innerHTML =
+            `<span class="streak-fire">🔥 Correct!</span>`;
+    } else {
+        streak = 0;
+
+        document.getElementById("feedback").innerHTML =
+            `❌ Correct answer: ${correctAnswer.toFixed(2)}<br>
+             👉 ${currentStep}`;
+    }
+
+    updateDisplay();
+    nextQuestion();
+}
+
+function updateDisplay() {
+    document.getElementById("score").innerText = "Score: " + score;
+
+    let streakText = "Streak: " + streak;
+    if (streak >= 3) {
+        streakText += " 🔥";
+    }
+
+    document.getElementById("streak").innerText = streakText;
+}
+
+// Press Enter to submit
+document.getElementById("answer").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        submitAnswer();
+    }
+});
+</script>
+
+</body>
+</html>
